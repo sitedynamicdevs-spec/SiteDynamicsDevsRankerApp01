@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}Processing - AI Resume Ranker{% endblock %}
+
+{% block header_title %}Processing Your Request{% endblock %}
+{% block header_subtitle %}AI is analyzing resumes and job requirements{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card fade-in text-center">
+            <div class="card-body p-5">
+                <!-- Loading Animation -->
+                <div class="loading-container mb-4">
+                    <div class="ai-brain">
+                        <i class="fas fa-brain text-primary"></i>
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring delay-1"></div>
+                        <div class="pulse-ring delay-2"></div>
+                    </div>
+                </div>
+                
+                <h3 class="mb-3">AI Analysis in Progress</h3>
+                <p class="text-muted mb-4">Please wait while we process your resumes...</p>
+                
+                <!-- Progress Steps -->
+                <div class="progress-steps mb-4">
+                    <div class="step active" id="step1">
+                        <div class="step-icon">
+                            <i class="fas fa-upload"></i>
+                        </div>
+                        <div class="step-label">Uploading Files</div>
+                    </div>
+                    
+                    <div class="step" id="step2">
+                        <div class="step-icon">
+                            <i class="fas fa-file-text"></i>
+                        </div>
+                        <div class="step-label">Extracting Text</div>
+                    </div>
+                    
+                    <div class="step" id="step3">
+                        <div class="step-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="step-label">AI Analysis</div>
+                    </div>
+                    
+                    <div class="step" id="step4">
+                        <div class="step-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="step-label">Generating Results</div>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="progress mb-4" style="height: 8px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 25%" id="progressBar"></div>
+                </div>
+                
+                <!-- Status Message -->
+                <div class="status-message">
+                    <p id="statusText">Initializing AI models...</p>
+                </div>
+                
+                <!-- Tips -->
+                <div class="tips-section mt-4">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Did you know?
+                    </h6>
+                    <div class="tip-carousel">
+                        <div class="tip active">
+                            Our AI uses advanced NLP to understand job requirements and candidate profiles
+                        </div>
+                        <div class="tip">
+                            The system analyzes skills, experience, and qualifications for accurate matching
+                        </div>
+                        <div class="tip">
+                            Machine learning improves recommendations based on your feedback
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.loading-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 120px;
+}
+
+.ai-brain {
+    position: relative;
+    font-size: 3rem;
+    z-index: 2;
+}
+
+.pulse-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    border: 3px solid var(--primary);
+    border-radius: 50%;
+    opacity: 0;
+    animation: pulse 2s ease-out infinite;
+}
+
+.pulse-ring.delay-1 {
+    animation-delay: 0.5s;
+}
+
+.pulse-ring.delay-2 {
+    animation-delay: 1s;
+}
+
+@keyframes pulse {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0;
+    }
+}
+
+.progress-steps {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 25px;
+    left: 12.5%;
+    right: 12.5%;
+    height: 2px;
+    background: #e2e8f0;
+    z-index: 1;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+.step-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    transition: all 0.3s ease;
+    margin-bottom: 0.5rem;
+}
+
+.step.active .step-icon {
+    background: var(--primary);
+    color: white;
+    animation: stepPulse 1.5s ease-in-out infinite;
+}
+
+.step.completed .step-icon {
+    background: var(--success);
+    color: white;
+}
+
+@keyframes stepPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.step-label {
+    font-size: 0.875rem;
+    color: #64748b;
+    text-align: center;
+}
+
+.step.active .step-label {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.5s ease;
+}
+
+.status-message {
+    min-height: 24px;
+}
+
+.tips-section {
+    background: rgba(99, 102, 241, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.tip-carousel {
+    position: relative;
+    height: 40px;
+    overflow: hidden;
+}
+
+.tip {
+    position: absolute;
+    width: 100%;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+    font-style: italic;
+    color: #64748b;
+}
+
+.tip.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+    .progress-steps {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .progress-steps::before {
+        display: none;
+    }
+    
+    .step {
+        flex: 1;
+        min-width: 120px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStep = 1;
+let currentTip = 0;
+const totalSteps = 4;
+const tips = document.querySelectorAll('.tip');
+
+// Simulate progress
+function updateProgress() {
+    const progressBar = document.getElementById('progressBar');
+    const statusText = document.getElementById('statusText');
+    
+    const steps = [
+        { text: "Uploading and validating files...", progress: 25 },
+        { text: "Extracting text from documents...", progress: 50 },
+        { text: "Running AI analysis...", progress: 75 },
+        { text: "Generating ranking results...", progress: 100 }
+    ];
+    
+    if (currentStep <= totalSteps) {
+        // Update progress bar
+        progressBar.style.width = steps[currentStep - 1].progress + '%';
+        
+        // Update status text
+        statusText.textContent = steps[currentStep - 1].text;
+        
+        // Update step indicators
+        document.getElementById(`step${currentStep}`).classList.add('active');
+        if (currentStep > 1) {
+            document.getElementById(`step${currentStep - 1}`).classList.remove('active');
+            document.getElementById(`step${currentStep - 1}`).classList.add('completed');
+        }
+        
+        currentStep++;
+        
+        if (currentStep <= totalSteps) {
+            setTimeout(updateProgress, 2000 + Math.random() * 1000);
+        } else {
+            setTimeout(() => {
+                statusText.textContent = "Analysis complete! Redirecting...";
+                // In real implementation, this would redirect to results
+            }, 1000);
+        }
+    }
+}
+
+// Rotate tips
+function rotateTips() {
+    tips[currentTip].classList.remove('active');
+    currentTip = (currentTip + 1) % tips.length;
+    tips[currentTip].classList.add('active');
+}
+
+// Start animations
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(updateProgress, 1000);
+    setInterval(rotateTips, 3000);
+});
+</script>
+{% endblock %}

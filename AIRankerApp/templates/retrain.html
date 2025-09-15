@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+
+{% block title %}AI Model Training - AI Resume Ranker{% endblock %}
+
+{% block header_title %}AI Model Training{% endblock %}
+{% block header_subtitle %}Enhance AI performance with your feedback data{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card stat-card fade-in">
+                    <div class="card-body text-center p-4">
+                        <div class="stat-icon mb-3">
+                            <i class="fas fa-thumbs-up text-success"></i>
+                        </div>
+                        <h3 class="stat-number" id="acceptedCount">-</h3>
+                        <p class="stat-label">Accepted Resumes</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card stat-card fade-in" style="animation-delay: 0.1s;">
+                    <div class="card-body text-center p-4">
+                        <div class="stat-icon mb-3">
+                            <i class="fas fa-thumbs-down text-danger"></i>
+                        </div>
+                        <h3 class="stat-number" id="rejectedCount">-</h3>
+                        <p class="stat-label">Rejected Resumes</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card stat-card fade-in" style="animation-delay: 0.2s;">
+                    <div class="card-body text-center p-4">
+                        <div class="stat-icon mb-3">
+                            <i class="fas fa-chart-line text-info"></i>
+                        </div>
+                        <h3 class="stat-number" id="accuracyScore">-</h3>
+                        <p class="stat-label">Model Accuracy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Training Status Card -->
+        <div class="card fade-in mb-4" style="animation-delay: 0.3s;">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h4 class="mb-2">
+                            <i class="fas fa-brain text-primary me-2 pulse"></i>
+                            AI Model Retraining
+                        </h4>
+                        <p class="text-muted mb-0">
+                            Improve matching accuracy by training the AI with your feedback decisions
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button id="startTraining" class="btn btn-primary btn-lg">
+                            <i class="fas fa-play me-2"></i>
+                            Start Training
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Training Process -->
+        <div class="card fade-in training-container" id="trainingCard" style="display: none; animation-delay: 0.4s;">
+            <div class="card-body p-4">
+                <div class="training-header mb-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-cogs me-2"></i>
+                        Training Progress
+                    </h5>
+                    
+                    <!-- Progress Steps -->
+                    <div class="training-steps mb-4">
+                        <div class="step" id="step1">
+                            <div class="step-circle">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="step-label">Loading Data</div>
+                        </div>
+                        
+                        <div class="step" id="step2">
+                            <div class="step-circle">
+                                <i class="fas fa-filter"></i>
+                            </div>
+                            <div class="step-label">Processing Features</div>
+                        </div>
+                        
+                        <div class="step" id="step3">
+                            <div class="step-circle">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <div class="step-label">Training Model</div>
+                        </div>
+                        
+                        <div class="step" id="step4">
+                            <div class="step-circle">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="step-label">Validation</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress mb-3" style="height: 12px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             id="progressBar" style="width: 0%"></div>
+                    </div>
+                    
+                    <!-- Status Text -->
+                    <div class="status-text text-center">
+                        <p id="statusMessage" class="mb-0">Ready to begin training...</p>
+                    </div>
+                </div>
+                
+                <!-- Training Output -->
+                <div class="training-output" id="trainingOutput" style="display: none;">
+                    <h6 class="mb-3">
+                        <i class="fas fa-terminal me-2"></i>
+                        Training Results
+                    </h6>
+                    <div class="output-console">
+                        <pre id="consoleOutput"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Action Buttons -->
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-secondary me-3">
+                <i class="fas fa-arrow-left me-2"></i>
+                Back to Home
+            </a>
+            <button id="resetTraining" class="btn btn-outline-warning" style="display: none;">
+                <i class="fas fa-redo me-2"></i>
+                Train Again
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.training-container {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%);
+    border: 2px solid rgba(99, 102, 241, 0.1);
+}
+
+.training-steps {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.training-steps::before {
+    content: '';
+    position: absolute;
+    top: 30px;
+    left: 12.5%;
+    right: 12.5%;
+    height: 3px;
+    background: linear-gradient(90deg, #e2e8f0 0%, #e2e8f0 100%);
+    z-index: 1;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+.step-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-size: 1.2rem;
+    transition: all 0.5s ease;
+    margin-bottom: 0.5rem;
+    border: 3px solid #e2e8f0;
+}
+
+.step.active .step-circle {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    border-color: var(--primary);
+    animation: stepPulse 2s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+.step.completed .step-circle {
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: white;
+    border-color: var(--success);
+    transform: scale(1.1);
+}
+
+@keyframes stepPulse {
+    0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+    }
+    50% { 
+        transform: scale(1.05);
+        box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+    }
+}
+
+.step-label {
+    font-size: 0.875rem;
+    color: #64748b;
+    text-align: center;
+    font-weight: 500;
+}
+
+.step.active .step-label {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--success));
+    transition: width 1s ease;
+}
+
+.output-console {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: #10b981;
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #334155;
+}
+
+.output-console pre {
+    margin: 0;
+    white-space: pre-wrap;
+    color: #10b981;
+}
+
+.stat-card {
+    transition: all 0.3s ease;
+    border: none;
+    background: white;
+    box-shadow: var(--shadow);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    opacity: 0.8;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-label {
+    color: #64748b;
+    font-weight: 500;
+    margin: 0;
+}
+
+.training-animation {
+    animation: trainingGlow 3s ease-in-out infinite;
+}
+
+@keyframes trainingGlow {
+    0%, 100% { 
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+    }
+    50% { 
+        box-shadow: 0 0 40px rgba(99, 102, 241, 0.4);
+    }
+}
+
+.success-animation {
+    animation: successBounce 0.6s ease-out;
+}
+
+@keyframes successBounce {
+    0% { transform: scale(0.8); opacity: 0; }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    .training-steps {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .training-steps::before {
+        display: none;
+    }
+    
+    .step {
+        flex: 1;
+        min-width: 120px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStep = 0;
+const totalSteps = 4;
+
+function updateStep(stepNum, status = 'active') {
+    const step = document.getElementById(`step${stepNum}`);
+    if (status === 'active') {
+        step.classList.add('active');
+        if (stepNum > 1) {
+            document.getElementById(`step${stepNum - 1}`).classList.remove('active');
+            document.getElementById(`step${stepNum - 1}`).classList.add('completed');
+        }
+    } else if (status === 'completed') {
+        step.classList.remove('active');
+        step.classList.add('completed');
+    }
+}
+
+function updateProgress(percentage, message) {
+    document.getElementById('progressBar').style.width = percentage + '%';
+    document.getElementById('statusMessage').textContent = message;
+}
+
+function showTrainingOutput(output) {
+    document.getElementById('trainingOutput').style.display = 'block';
+    document.getElementById('consoleOutput').textContent = output;
+    
+    // Parse output for statistics
+    const lines = output.split('\n');
+    lines.forEach(line => {
+        if (line.includes('Train Acc:')) {
+            const acc = line.match(/Train Acc: ([\d.]+)/);
+            if (acc) {
+                document.getElementById('accuracyScore').textContent = (parseFloat(acc[1]) * 100).toFixed(1) + '%';
+            }
+        }
+    });
+}
+
+function loadFeedbackStats() {
+    fetch('/feedback_stats')
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('acceptedCount').textContent = data.accepted || 0;
+        document.getElementById('rejectedCount').textContent = data.rejected || 0;
+    })
+    .catch(error => {
+        console.error('Error loading stats:', error);
+        document.getElementById('acceptedCount').textContent = '0';
+        document.getElementById('rejectedCount').textContent = '0';
+    });
+}
+
+document.getElementById('startTraining').addEventListener('click', function() {
+    const trainingCard = document.getElementById('trainingCard');
+    const button = this;
+    
+    // Show training card
+    trainingCard.style.display = 'block';
+    trainingCard.classList.add('training-animation');
+    
+    // Disable button
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Training...';
+    
+    // Simulate training process
+    setTimeout(() => {
+        currentStep = 1;
+        updateStep(1);
+        updateProgress(25, 'Loading feedback data...');
+    }, 500);
+    
+    setTimeout(() => {
+        currentStep = 2;
+        updateStep(2);
+        updateProgress(50, 'Processing features and labels...');
+    }, 2000);
+    
+    setTimeout(() => {
+        currentStep = 3;
+        updateStep(3);
+        updateProgress(75, 'Training machine learning model...');
+    }, 4000);
+    
+    setTimeout(() => {
+        currentStep = 4;
+        updateStep(4);
+        updateProgress(100, 'Validating model performance...');
+    }, 6000);
+    
+    // Start actual training
+    fetch('/retrain?action=train', {
+        method: 'GET'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showTrainingOutput(data.message);
+        } else {
+            showTrainingOutput('Error: ' + data.error);
+        }
+        
+        // Complete animation
+        updateStep(4, 'completed');
+        trainingCard.classList.remove('training-animation');
+        trainingCard.classList.add('success-animation');
+        
+        // Update button
+        button.style.display = 'none';
+        document.getElementById('resetTraining').style.display = 'inline-block';
+        
+        updateProgress(100, 'Training completed successfully!');
+    })
+    .catch(error => {
+        console.error('Training error:', error);
+        showTrainingOutput('Error during training: ' + error.message);
+        updateProgress(100, 'Training failed. Please try again.');
+        
+        button.disabled = false;
+        button.innerHTML = '<i class="fas fa-play me-2"></i>Start Training';
+        trainingCard.classList.remove('training-animation');
+    });
+});
+
+document.getElementById('resetTraining').addEventListener('click', function() {
+    location.reload();
+});
+
+// Load initial stats
+document.addEventListener('DOMContentLoaded', function() {
+    loadFeedbackStats();
+    
+    // Add stagger animation to cards
+    const cards = document.querySelectorAll('.fade-in');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+    });
+});
+</script>
+{% endblock %}

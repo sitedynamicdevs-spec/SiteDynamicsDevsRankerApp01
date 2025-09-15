@@ -1,0 +1,14 @@
+flask
+pandas
+numpy
+nltk
+python-docx
+docx2txt
+PyPDF2
+scikit-learn
+joblib
+sentence-transformers
+sentencepiece
+torch        # sentence-transformers backend; use CPU or GPU appropriately
+xgboost      # optional if you want XGBoost
+openpyxl

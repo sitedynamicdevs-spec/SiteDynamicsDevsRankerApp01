@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Error - AI Resume Ranker{% endblock %}
+
+{% block header_title %}Oops! Something went wrong{% endblock %}
+{% block header_subtitle %}We encountered an issue while processing your request{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card fade-in text-center">
+            <div class="card-body p-5">
+                <div class="error-icon mb-4">
+                    <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                </div>
+                
+                <h3 class="mb-3">Processing Error</h3>
+                
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-bug me-2"></i>
+                    <strong>Error Details:</strong>
+                    <div class="mt-2">
+                        {{ error_message if error_message else "An unexpected error occurred while processing your request." }}
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>What you can try:</h5>
+                    <ul class="list-unstyled text-start">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Ensure all uploaded files are valid .docx or .pdf formats
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Check that the job description is not empty
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Try uploading fewer files at once
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Refresh the page and try again
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="/" class="btn btn-primary">
+                        <i class="fas fa-home me-2"></i>
+                        Back to Home
+                    </a>
+                    <button onclick="history.back()" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Go Back
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.error-icon {
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+</style>
+{% endblock %}
